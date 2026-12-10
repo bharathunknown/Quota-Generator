@@ -22,12 +22,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Verify Android SDK
+        run: |
+          echo "Android SDK: $ANDROID_HOME"
+          ls -la "$ANDROID_HOME"
+          find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager
+
       - name: Accept Android SDK licenses
         shell: bash
         run: |
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
-          echo "Using SDK manager: $SDKMANAGER"
-          "$SDKMANAGER" --licenses < <(yes)
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses || true
 
       - name: Install Android SDK packages
         shell: bash
