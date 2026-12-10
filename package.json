@@ -1,0 +1,38 @@
+{
+  "name": "railway-quota-generator",
+  "version": "1.0.0",
+  "description": "Offline Railway Quota Generator",
+  "main": "main.js",
+  "author": "Railway Quota Generator",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "in.railway.quotagenerator",
+    "productName": "Railway Quota Generator",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "main.js",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Railway-Quota-Generator-${version}-Windows-${arch}.${ext}"
+    }
+  }
+}

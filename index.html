@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Railway Quota Generator</title>
+<style>
+:root{--ink:#172033;--muted:#64748b;--line:#dbe2ea;--bg:#f4f7fb;--card:#fff;--blue:#174ea6;--blue2:#eaf1ff;--red:#b42318;--green:#067647}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,Segoe UI,Arial,sans-serif}
+header{background:#102b50;color:white;padding:22px max(18px,calc((100% - 1180px)/2))}
+header h1{font-size:23px;margin:0 0 4px}header p{margin:0;color:#d8e4f5}
+main{max-width:1180px;margin:22px auto;padding:0 16px 50px}.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #13294b0a}
+h2{font-size:17px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+label{display:block;font-weight:700;font-size:13px;color:#334155;margin-bottom:6px}
+#setup .grid label{font-size:14px;font-weight:800;color:#173b68}
+#setup .grid input{font-size:15px;font-weight:600;padding:11px 12px}
+#setup .grid input::placeholder{font-weight:400}
+#setup .grid select{font-size:15px;font-weight:600;padding:11px 12px}
+#report .reporthead{font-size:18px;font-weight:800;color:#102b50;margin:8px 0 12px}
+#report .meta{font-size:15px;font-weight:700;color:#173b68;gap:12px 22px;margin:10px 0 14px}
+#report .meta b{font-weight:900;color:#102b50}
+#report .key-detail{font-size:16px;font-weight:800;color:#102b50;background:#eef4ff;border-left:4px solid #174ea6;padding:9px 12px;border-radius:6px;margin:10px 0}
+input,select{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:9px 10px;font:inherit;background:white;color:var(--ink)}
+input[type=number]{min-width:65px} .hint{font-size:12px;color:var(--muted);margin-top:4px}
+.coachgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.coach{border:1px solid var(--line);border-radius:10px;padding:10px}.coach strong{display:block;margin-bottom:6px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+button{border:0;border-radius:9px;padding:10px 15px;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary{background:var(--blue2);color:var(--blue)}.ghost{background:#eef2f6;color:#334155}
+
+#report table.quota-statement{table-layout:fixed;border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;border:1px solid #cbd5e1;border-radius:9px;font-family:Arial,sans-serif;font-size:14px;color:#172033}
+#report table.quota-statement th,#report table.quota-statement td{padding:5px 7px;border-right:1px solid #d8e0ea;border-bottom:1px solid #d8e0ea;text-align:center;white-space:nowrap}
+#report table.quota-statement th:first-child{width:19%;text-align:center}
+#report table.quota-statement tr>*:last-child{border-right:0}
+#report table.quota-statement tbody tr:last-child>*{border-bottom:0}
+#report table.quota-statement thead .train-title th{background:#193b63;color:#fff;font-size:16px;font-weight:800}
+#report table.quota-statement thead .class-heading th{background:#dce9f7;color:#183653;font-size:14px;font-weight:800}
+#report table.quota-statement tbody th{font-size:14px;font-weight:700;background:#f4f7fb;color:#26384d}
+#report table.quota-statement tbody td{font-size:14px;background:#fff}
+#report table.quota-statement tbody tr:nth-child(even):not(.total-row):not(.coach-row):not(.vr-row):not(.e2e-row) td{background:#f7faff}
+#report table.quota-statement .total-row th,#report table.quota-statement .total-row td{font-weight:800;background:#e8f2e9;color:#174b2b}
+#report table.quota-statement .coach-row th,#report table.quota-statement .coach-row td{font-weight:800;background:#eef2f7;color:#26384d}
+#report table.quota-statement .vr-row th{background:#f3e5f7;color:#54245f;font-size:15px;font-weight:800}
+#report table.quota-statement .e2e-row th,#report table.quota-statement .e2e-row td{background:#f3e5f7;color:#54245f;font-weight:800}
+
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #aeb9c7;padding:8px 10px;text-align:center;white-space:nowrap}th{background:#dce9fb;font-weight:800;color:#173b68}td:first-child,th:first-child{text-align:left}#report table thead th{background:#174ea6;color:#fff;font-size:14px}#report table tbody th{font-size:15px;font-weight:900;color:#173b68;background:#eaf1ff}#report table tbody tr:nth-child(4n+1) td{background:#f4f8ff}#report table tbody tr:nth-child(4n+2) td{background:#f1fbf8}#report table tbody tr:nth-child(4n+3) td{background:#fff9ed}#report table tbody tr:nth-child(4n) td{background:#fff4f3}#report table tbody tr:last-child th,#report table tbody tr:last-child td{background:#dce9fb;font-weight:900;color:#102b50}
+.tablewrap{overflow:auto}.reporthead{font-weight:700;margin:4px 0 8px}.meta{display:flex;gap:18px;flex-wrap:wrap;color:#475569;font-size:12px;margin:6px 0 12px}
+.error{background:#fff1f0;border:1px solid #fecdca;color:var(--red);padding:10px 12px;border-radius:9px;margin:10px 0}.ok{color:var(--green);font-weight:700}
+.hidden{display:none}.sectiontitle{font-size:14px;font-weight:800;margin:18px 0 8px}.small{font-size:12px;color:var(--muted)}
+.allocgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.allocbox{border:1px solid var(--line);border-radius:10px;padding:10px}
+.allocbox h3{font-size:13px;margin:0 0 8px}.allocbox .pair{display:grid;grid-template-columns:1fr 75px;gap:6px;align-items:center;margin:5px 0}.allocbox .pair label{margin:0;font-weight:500}
+@media(max-width:800px){.grid,.coachgrid,.allocgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.grid,.coachgrid,.allocgrid{grid-template-columns:1fr 1fr}header h1{font-size:20px}.panel{padding:13px}main{padding:0 10px 30px}#report .meta{font-size:14px}#report .key-detail{font-size:15px}}
+@media print{
+ @page{margin:12mm}
+ body{background:white;color:#000;font-size:11px}
+ header,#setup,#manual,#output>h2,#messages,.noprint{display:none!important}
+ main{display:block;margin:0;padding:0;max-width:none}
+ #output{display:block!important;margin:0;padding:0;border:0;box-shadow:none;border-radius:0}
+ #report{display:block!important;font-size:11px;color:#000}
+ #report .reporthead{font-size:15px;color:#000;margin:0 0 7px}
+ #report .meta{font-size:10px;color:#000;margin:5px 0 8px}
+ #report .key-detail{font-size:11px;color:#000;background:none;border-left:3px solid #000;padding:4px 7px;margin:6px 0}
+ #report .tablewrap{overflow:visible}
+ #report table{font-size:11px;width:100%;border-collapse:collapse}
+ #report table.quota-statement th:first-child{width:32%}
+ #report table.quota-statement th,#report table.quota-statement td{padding:4px 5px}
+ #report table.quota-statement thead .train-title th{background:#193b63!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #report table.quota-statement thead .class-heading th{background:#dce9f7!important;color:#183653!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #report table.quota-statement .vr-row th,#report table.quota-statement .e2e-row th,#report table.quota-statement .e2e-row td{background:#f3e5f7!important;color:#54245f!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #report table.quota-statement .total-row th,#report table.quota-statement .total-row td{background:#e8f2e9!important;color:#174b2b!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #report table.quota-statement tbody th{background:#fff!important;color:#000!important}
+ #report th,#report td{padding:4px 6px;border:1px solid #777}
+ #report table thead th{background:#174ea6!important;color:#fff!important;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #report table tbody th{font-size:12px;font-weight:900;background:#eaf1ff!important;color:#173b68!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #report table tbody tr td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* Refined statement typography and table theme */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
+body{font-family:'DM Sans',Inter,system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.05px}
+header{background:linear-gradient(115deg,#102b50 0%,#174a78 58%,#26708a 100%)}
+header h1{font-family:Manrope,'DM Sans',sans-serif;font-weight:800;letter-spacing:-.55px}
+h2{font-family:Manrope,'DM Sans',sans-serif;font-weight:800;letter-spacing:-.25px}
+#report{font-family:'DM Sans',Arial,sans-serif}
+#report .meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px}
+#report .meta span{display:inline-block;background:#f0f5fa;border:1px solid #dce6ef;border-radius:6px;padding:4px 9px;color:#27445f}
+#report .key-detail{background:linear-gradient(90deg,#edf5ff,#f7fbff);border:1px solid #d5e5f7;border-left:4px solid #2874b8;border-radius:8px}
+#report table.quota-statement{border:1px solid #b9c9d8;border-radius:11px;box-shadow:0 3px 10px rgba(19,48,76,.08);font-family:'DM Sans',Arial,sans-serif;font-variant-numeric:tabular-nums}
+#report table.quota-statement th,#report table.quota-statement td{padding:6px 8px;border-color:#dce5ed}
+#report table.quota-statement thead .train-title th{background:linear-gradient(100deg,#123454,#1d5c78);color:#fff;font-family:Manrope,'DM Sans',sans-serif;font-size:16px;letter-spacing:.15px;padding:10px 8px}
+#report table.quota-statement thead .class-heading th{background:#dcecf2;color:#16445a;font-family:Manrope,'DM Sans',sans-serif;font-size:13px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:8px 5px}
+#report table.quota-statement tbody th{background:#f1f6fa;color:#26445c;font-family:Manrope,'DM Sans',sans-serif;font-size:13px;font-weight:800;letter-spacing:.15px}
+#report table.quota-statement tbody td{font-size:14px;font-weight:600;color:#172f43}
+#report table.quota-statement tbody tr:nth-child(even):not(.total-row):not(.coach-row):not(.vr-row):not(.e2e-row) th{background:#eaf1f6}
+#report table.quota-statement tbody tr:nth-child(even):not(.total-row):not(.coach-row):not(.vr-row):not(.e2e-row) td{background:#f5f9fc}
+#report table.quota-statement .total-row th,#report table.quota-statement .total-row td{background:#e4f2e9;color:#185637;font-weight:800}
+#report table.quota-statement .coach-row th,#report table.quota-statement .coach-row td{background:#eaf0f7;color:#29435a;font-weight:800}
+#report table.quota-statement .vr-row th{background:#e9e4f8;color:#493b75;font-size:14px;letter-spacing:.1px;padding:8px}
+#report table.quota-statement .e2e-row th,#report table.quota-statement .e2e-row td{background:#e9e4f8;color:#493b75;font-weight:800;padding:8px}
+@media print{
+ @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
+ #report table.quota-statement{box-shadow:none;border:1px solid #9eafbd}
+ #report table.quota-statement th,#report table.quota-statement td{padding:5px 6px}
+ #report table.quota-statement thead .train-title th{background:#123f5e!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #report table.quota-statement thead .class-heading th{background:#dcecf2!important;color:#16445a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #report table.quota-statement tbody th{background:#f1f6fa!important;color:#26445c!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #report table.quota-statement .total-row th,#report table.quota-statement .total-row td{background:#e4f2e9!important;color:#185637!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #report table.quota-statement .vr-row th,#report table.quota-statement .e2e-row th,#report table.quota-statement .e2e-row td{background:#e9e4f8!important;color:#493b75!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+</style>
+</head>
+<body>
+<header><h1>Railway Quota Generator</h1><p>Responsive first prototype · ICF / LHB · Class-wise quota statement</p></header>
+<main>
+<section class="panel" id="setup">
+<h2>1. Train details</h2>
+<div class="grid">
+<div><label>Train number</label><input id="trainNo" placeholder="e.g. 06158"></div>
+<div><label>Train name / route</label><input id="trainName" placeholder="e.g. TVCN-MS"></div>
+<div><label>Rake type</label><select id="rake"><option value="LHB">LHB</option><option value="ICF">ICF</option></select></div>
+<div><label>Departure time</label><input id="departure" type="time" value="08:00"><div class="hint">06:00–20:59 daytime; otherwise night-time.</div></div>
+<div><label>Opening: (optional)</label><input id="opening" placeholder="e.g. 08.00 hrs of 04-11-2026"></div>
+<div><label>VR stations (optional)</label><input id="vr" placeholder="e.g. ERS, PGT, ED"></div>
+<div><label>Source group (PQ only)</label><input id="sourceGroup" placeholder="e.g. TVCN-ERS"></div>
+<div><label>Destination group (PQ only)</label><input id="destGroup" placeholder="e.g. PER-MS"></div>
+</div>
+<h2 style="margin-top:20px">2. Coach composition</h2>
+<div class="small">Enter dedicated coaches. Mixed coaches are entered separately and their split capacities are merged into the corresponding class totals.</div>
+<div class="coachgrid" id="coachInputs"></div>
+<div class="actions"><button class="primary" id="calculate">Generate quota statement</button><button class="ghost" id="reset">Reset</button></div>
+</section>
+
+<section class="panel" id="output">
+<h2>3. Generated statement</h2>
+<div id="messages"></div><div id="report" class="small">Enter train details and coach composition, then select Generate quota statement.</div>
+<div class="actions noprint"><button class="secondary" id="print">Print / Save PDF</button><button class="secondary" id="csv">Download Excel-compatible CSV</button></div>
+</section>
+
+<section class="panel" id="manual">
+<h2>4. Manual / optional allocations</h2>
+<div class="small">Enter class-wise values. RE entitlement is calculated from coach counts/time; enter its class-wise distribution here. Leave blank or zero for no allocation. PT is checked against the 15% per-selected-coach limit.</div>
+<div id="allocationInputs" class="allocgrid"></div>
+<div class="sectiontitle">GN/RS location-wise allocations (optional)</div>
+<div class="grid">
+<div><label>Remote station / label</label><input id="remoteStation" placeholder="e.g. MAS"></div>
+<div><label>Remote GN/RS summary row</label><input id="remoteSummary" placeholder="Optional label, e.g. GN/RS(MAS)"></div>
+</div>
+<div class="small" style="margin:8px 0">Add rows below for GN/RS, HO/RS, OS/RS, TQ/RS, RC/RS, PT/RS or other required labels.</div>
+<div id="remoteRows"></div>
+<div class="actions noprint"><button class="secondary" id="addRemote">Add remote allocation row</button></div>
+</section>
+
+
+</main>
+<script>
+const classOrder=['1A','2A','3A','SL','2S','CC','3E'];
+const capacities={ICF:{'1A':18,'2A':46,'3A':64,'SL':72,'2S':108,'CC':73},LHB:{'1A':24,'2A':52,'3A':72,'3E':80,'SL':80,'CC':78,'2S':108}};
+const mixedTypes=[{id:'mix12',name:'1A/2A',a:'1A',b:'2A',capA:{ICF:10,LHB:10},capB:{ICF:20,LHB:28}},{id:'mix23',name:'2A/3A',a:'2A',b:'3A',capA:{ICF:24,LHB:24},capB:{ICF:32,LHB:32}}];
+const quotas=['HO','DP','PQ','PT','RE','OBHS (OS)','ACCI (OS)','ACCE (OS)','TSV (OS)','ACES (OS)','OS (EQ)','GN/RS'];
+const $=id=>document.getElementById(id);
+function num(id){return Math.max(0,parseInt($(id).value||0,10)||0)}
+function coachField(id,label){return `<div class="coach"><strong>${label}</strong><label>Dedicated coaches</label><input type="number" min="0" id="c_${id}" value="0"></div>`}
+function buildCoachInputs(){
+ $('coachInputs').innerHTML=classOrder.map(c=>coachField(c,c)).join('')+mixedTypes.map(m=>coachField(m.id,m.name+' mixed coaches')).join('');
+}
+function currentClasses(){
+ const rake=$('rake').value, caps={}, dedicated={}, display={}, physical={};
+ classOrder.forEach(c=>{dedicated[c]=num('c_'+c);caps[c]=dedicated[c]*(capacities[rake][c]||0);display[c]=dedicated[c];physical[c]=dedicated[c]});
+ mixedTypes.forEach(m=>{let n=num('c_'+m.id);caps[m.a]+=n*m.capA[rake];caps[m.b]+=n*m.capB[rake];display[m.a]+=n;display[m.b]+=n;});
+ const present=classOrder.filter(c=>caps[c]>0);
+ const mixedByClass={'1A':num('c_mix12'),'2A':num('c_mix12')+num('c_mix23'),'3A':num('c_mix23'),'3E':0,'SL':0,'CC':0,'2S':0};
+ return {rake,caps,dedicated,display,physical,mixedByClass,present,mixedCount:mixedTypes.reduce((s,m)=>s+num('c_'+m.id),0)};
+}
+function buildAllocInputs(){
+ const wrap=$('allocationInputs');
+ wrap.innerHTML=classOrder.map(c=>`<div class="allocbox"><h3>${c}</h3>${quotas.map(q=>`<div class="pair"><label>${q}</label><input type="number" min="0" value="0" data-quota="${q}" data-class="${c}" ${q==='PT'?'data-pt="1"':''}></div>`).join('')}</div>`).join('');
+}
+function addRemoteRow(label='GN/RS'){
+ const row=document.createElement('div');row.className='panel';row.style.padding='10px';row.style.margin='8px 0';
+ row.innerHTML=`<div class="grid" style="grid-template-columns:1.2fr repeat(7,minmax(60px,1fr))"><div><label>Quota / station label</label><input class="remote-label" value="${label}"></div>${classOrder.map(c=>`<div><label>${c}</label><input type="number" min="0" value="0" data-rclass="${c}"></div>`).join('')}</div><div style="text-align:right;margin-top:6px"><button class="ghost remove-row">Remove row</button></div>`;
+ row.querySelector('.remove-row').onclick=()=>row.remove();$('remoteRows').appendChild(row);
+}
+function allocation(q,c){const el=document.querySelector(`[data-quota="${q}"][data-class="${c}"]`);return el?Math.max(0,parseInt(el.value||0,10)||0):0}
+function ptMax(c,coachCount,cap){if(!coachCount)return 0;let raw=cap/coachCount*.15;return Math.ceil(raw/2)*2*coachCount}
+function calculate(){
+ const cfg=currentClasses(), present=cfg.present, errors=[], rows={};
+ if(!present.length){$('messages').innerHTML='<div class="error">Enter at least one coach.</div>';return null}
+ present.forEach(c=>rows[c]={});
+ const fullyAC=cfg.dedicated.SL===0&&cfg.dedicated['2S']===0; // no non-AC coaches
+ const hasSL=cfg.caps.SL>0, has2S=cfg.caps['2S']>0;
+ // Automatic quotas; coach-count rules use dedicated class coaches, not mixed split-capacity.
+ present.forEach(c=>{
+  let rc=0,ss=0,ld=0,hp=0;
+  if(c==='2A')rc=3*cfg.display['2A'];
+  if(c==='3A'||c==='3E')rc=4*cfg.display[c];
+  if(c==='SL')rc=7*cfg.display.SL;
+  if(c==='2A'){let n=cfg.display['2A'];ss=n===1?(fullyAC?4:3):n>1?4*n:0}
+  if(c==='3A'||c==='3E')ss=cfg.display[c]*(fullyAC?5:4);
+  if(c==='SL')ss=cfg.display.SL===1?6:7*cfg.display.SL;
+  if(hasSL && c==='SL')ld=6;
+  else if(!hasSL && cfg.caps['3E']>0 && c==='3E')ld=6;
+  else if(!hasSL && !cfg.caps['3E'] && c==='3A')ld=6;
+  // HP: 3A gets 4 when available; otherwise 3E gets 4.
+  // SL independently always gets 4; 2S and CC get 4 when their coach count exceeds 2.
+  if(cfg.caps['3A']>0 && c==='3A')hp=4;
+  else if(!cfg.caps['3A'] && cfg.caps['3E']>0 && c==='3E')hp=4;
+  if(c==='SL' && cfg.display.SL>0)hp=4;
+  if(c==='2S' && cfg.display['2S']>2)hp=4;
+  if(c==='CC' && cfg.display.CC>2)hp=4;
+  rows[c].RC=rc;rows[c].SS=ss;rows[c].LD=ld;rows[c].HP=hp;
+ });
+ // RE entitlement is calculated across physical coaches; user distributes it by class in the RE row.
+ const acCoaches=cfg.dedicated['1A']+cfg.dedicated['2A']+cfg.dedicated['3A']+cfg.dedicated['3E']+cfg.dedicated.CC+num('c_mix12')+num('c_mix23');
+ const nonAcCoaches=cfg.dedicated.SL+cfg.dedicated['2S'];
+ const t=$('departure').value||'08:00', daytime=t>='06:00'&&t<'21:00';
+ const reAC=Math.ceil(acCoaches/(daytime?5:3)), reNon=Math.ceil(nonAcCoaches/(daytime?3:2));
+ // RE distribution inputs are manual per class; validate against the calculated group entitlement.
+ let reEntered=0,reACEntered=0,reNonEntered=0;
+ present.forEach(c=>{let v=allocation('RE',c);reEntered+=v;if(['1A','2A','3A','3E','CC'].includes(c))reACEntered+=v;else reNonEntered+=v;rows[c].RE=v});
+ if(reEntered===0){ /* no distribution entered yet; show required entitlement for operator to distribute */ }
+ // Apply manual quotas and auto quotas
+ const manualRows=['HO','DP','PQ','PT','OBHS (OS)','ACCI (OS)','ACCE (OS)','TSV (OS)','ACES (OS)','OS (EQ)','GN/RS'];
+ present.forEach(c=>{
+  manualRows.forEach(q=>rows[c][q]=allocation(q,c));
+  let pt=rows[c].PT;
+  if(pt>0){
+   // PT input is limited by coach count entered in the PT coach selector; selector below is per class.
+   const selector=document.querySelector(`[data-pt-coaches="${c}"]`);
+   const selected=selector?Math.max(0,parseInt(selector.value||0,10)||0):0;
+   const max=selected?Math.ceil(((capacities[cfg.rake][c]||0)*.15)/2)*2*selected:0;
+   if(!selected)errors.push(`${c}: PT allocated but no PT coach count selected.`);
+   else if(pt>max)errors.push(`${c}: PT ${pt} exceeds selected-coach limit ${max}.`);
+  }
+ });
+ // PT coach selectors
+ // check class capacity totals
+ present.forEach(c=>{
+  const sum=Object.values(rows[c]).reduce((a,b)=>a+b,0);
+  if(sum>cfg.caps[c])errors.push(`${c}: quotas total ${sum}, exceeding carrying capacity ${cfg.caps[c]}.`);
+  rows[c].GN=cfg.caps[c]-sum;
+  if(rows[c].GN<0)rows[c].GN=0;
+ });
+ // RE totals validation
+ if(reACEntered>reAC)errors.push(`RE AC allocation ${reACEntered} exceeds calculated entitlement ${reAC}.`);
+ if(reNonEntered>reNon)errors.push(`RE SL/2S allocation ${reNonEntered} exceeds calculated entitlement ${reNon}.`);
+ const pqPresent=present.some(c=>allocation('PQ',c)>0);
+ const miscPresent=present.some(c=>['OBHS (OS)','ACCI (OS)','ACCE (OS)','TSV (OS)','ACES (OS)','OS (EQ)','GN/RS'].some(q=>allocation(q,c)>0));
+ const hasGNRS=present.some(c=>allocation('GN/RS',c)>0)||$('remoteRows').children.length>0;
+ return {cfg,rows,errors,pqPresent,miscPresent,hasGNRS,reAC,reNon,daytime};
+}
+function render(){
+ const result=calculate();if(!result)return;
+ const {cfg,rows,errors,pqPresent,hasGNRS,reAC,reNon,daytime}=result;
+ const cols=cfg.present;
+ $('messages').innerHTML=errors.length?`<div class="error"><b>Allocation error</b><br>${errors.map(e=>'• '+e).join('<br>')}</div>`:`<div class="ok">Capacity validation passed. Review the allocations before operational use.</div>`;
+ let out=`<div class="meta"><span>Rake: ${cfg.rake}</span><span>Departure: ${$('departure').value}</span></div>${$('opening').value?`<div class="key-detail">Opening: ${$('opening').value}</div>`:''}<div class="meta"><b>RE entitlement:</b> AC: ${reAC} berth(s); SL/2S: ${reNon} berth(s).</div>`;
+ const order=['GN','LD','HO','RC','DP','PT','PQ','SS','HP','RE','OBHS (OS)','ACCI (OS)','ACCE (OS)','TSV (OS)','ACES (OS)','OS (EQ)','GN/RS'];
+ out+='<div class="tablewrap"><table class="quota-statement"><thead><tr class="train-title"><th>Train No.</th><th colspan="'+cols.length+'">'+($('trainNo').value||'—')+' &nbsp; '+($('trainName').value||'')+'</th></tr><tr class="class-heading"><th>Quota</th>'+cols.map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>';
+ order.forEach(q=>{
+  if(!['GN','LD','HO','RC','DP','PT','PQ','SS','HP','RE'].includes(q)&&!cols.some(c=>rows[c][q]>0))return;
+  if(q==='LD'&&!cols.some(c=>rows[c].LD>0))return;
+  if(q==='HP'&&!cols.some(c=>rows[c].HP>0))return;
+  if(q==='RC'&&!cols.some(c=>rows[c].RC>0))return;
+  if(q==='SS'&&!cols.some(c=>rows[c].SS>0))return;
+  if(q==='RE'&&!cols.some(c=>rows[c].RE>0))return;
+  if(q==='PT'&&!cols.some(c=>rows[c].PT>0))return;
+  if(q==='PQ'&&!pqPresent)return;
+  out+=`<tr><th>${q}</th>${cols.map(c=>`<td>${rows[c][q] ? rows[c][q] : '-'}</td>`).join('')}</tr>`;
+ });
+ out+=`<tr class="total-row"><th>Total (Berths)</th>${cols.map(c=>`<td>${cfg.caps[c]}</td>`).join('')}</tr><tr class="coach-row"><th>No. of Coaches</th>${cols.map(c=>`<td>${cfg.dedicated[c]}${cfg.mixedByClass[c]?'(+'+cfg.mixedByClass[c]+')':''}</td>`).join('')}</tr>`;
+ if($('vr').value)out+=`<tr class="vr-row"><th colspan="${cols.length+1}">VR @ ${$('vr').value}</th></tr>`;
+ if(pqPresent)out+=`<tr class="e2e-row"><th>End to End:</th><td colspan="${cols.length}"><b>Source Group: ${$('sourceGroup').value||'—'}<br>Destination Group: ${$('destGroup').value||'—'}</b></td></tr>`;
+ out+='</tbody></table></div>';
+ if(hasGNRS){
+  out+='<div class="sectiontitle">GN/RS – Remote Location Allocation</div><div class="tablewrap"><table><thead><tr><th>QT/CLS</th>'+cols.map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>';
+  [...$('remoteRows').children].forEach(r=>{let label=r.querySelector('.remote-label').value||'GN/RS';out+=`<tr><th>${label}</th>${cols.map(c=>`<td>${parseInt(r.querySelector(`[data-rclass="${c}"]`)?.value||0,10)||'...'}</td>`).join('')}</tr>`});
+  out+='</tbody></table></div>';
+ }
+ $('report').innerHTML=out;
+ window.lastReport={cfg,rows,cols,order,result};
+}
+function init(){
+ buildCoachInputs();buildAllocInputs();
+ // Add a PT coach-count selector per class beside PT input.
+ document.querySelectorAll('[data-quota="PT"]').forEach(inp=>{
+  const box=inp.parentElement;const sel=document.createElement('input');sel.type='number';sel.min='0';sel.value='0';sel.title='Number of coaches selected for PT';sel.placeholder='PT coaches';sel.dataset.ptCoaches=inp.dataset.class;sel.style.marginTop='4px';box.appendChild(sel);
+ });
+ $('calculate').onclick=render;$('print').onclick=()=>window.print();
+ $('reset').onclick=()=>location.reload();$('addRemote').onclick=()=>addRemoteRow();
+ $('csv').onclick=downloadCSV;
+}
+function downloadCSV(){
+ if(!window.lastReport){render();if(!window.lastReport)return}
+ const {cfg,rows,cols,order}=window.lastReport;let lines=[];
+ lines.push(['Train No.', $('trainNo').value,$('trainName').value].join(','));
+ lines.push(['Quota',...cols].join(','));
+ order.forEach(q=>{if(q!=='GN'&&!cols.some(c=>rows[c][q]>0))return;lines.push([q,...cols.map(c=>rows[c][q]||0)].join(','))});
+ lines.push(['Total (Berths)',...cols.map(c=>cfg.caps[c])].join(','));
+ lines.push(['No. of Coaches',...cols.map(c=>cfg.display[c])].join(','));
+ const blob=new Blob([lines.join('\r\n')],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='quota-statement.csv';a.click();URL.revokeObjectURL(url);
+}
+init();
+</script>
+</body></html>
