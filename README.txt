@@ -1,32 +1,32 @@
-RAILWAY QUOTA GENERATOR - WINDOWS DESKTOP APP
+RAILWAY QUOTA GENERATOR — CLOUD APK BUILD
 
-This project wraps the existing offline HTML quota generator in an Electron
-desktop window and builds a portable Windows x64 EXE.
+This package contains the Android Studio project plus a GitHub Actions workflow.
+You do NOT need Android Studio on your PC or phone to build the APK.
 
-BUILD THE EXE ONLINE (NO ANDROID STUDIO OR LOCAL BUILD TOOLS REQUIRED)
+ADD TO YOUR EXISTING GITHUB REPOSITORY
+1. Extract this ZIP on your PC.
+2. In your existing Quota-Generator GitHub repository, use Add file > Upload files.
+3. Upload the complete `railway_quota_android` folder, preserving its folder structure.
+   The folder must be at the repository root.
+4. Create a new file with this exact path:
+   `.github/workflows/build-apk.yml`
+5. Paste the build-apk.yml workflow from this ZIP (the file is at
+   `.github/workflows/build-apk.yml`) and commit the changes.
 
-1. Sign in to GitHub in your browser.
-2. Create a new repository (for example: railway-quota-generator).
-3. Upload all files and folders from this project, including the hidden
-   .github folder. Keep index.html, main.js and package.json at repository root.
-4. Open the repository's Actions tab.
-5. Select "Build Windows EXE" and click "Run workflow".
-   Alternatively, push a commit to the main branch.
-6. Wait for the workflow to finish successfully.
-7. Open the completed workflow run and download the artifact named
-   "Railway-Quota-Generator-Windows-EXE".
-8. Extract the downloaded ZIP. Run the .exe inside.
+RUN THE APK BUILD
+1. Open the repository's Actions tab.
+2. Select "Build Android APK" from the workflow list.
+3. Click "Run workflow", then click the green Run workflow button.
+4. Wait for the run to finish with a green check.
+5. Open the successful run. Under Artifacts, download
+   `Railway-Quota-Generator-APK`.
+6. Extract the downloaded artifact ZIP. It contains `app-debug.apk`.
+7. Transfer app-debug.apk to your Android phone and open it to install.
+   If Android asks, allow installation from that browser/file manager.
 
-The EXE is a portable Windows x64 app; it does not require installation.
-It runs locally and is designed to work without internet after download.
-Saved data uses the app's local browser storage on that Windows user profile.
-Printing uses the Windows print dialog.
-
-NOTES
-- This is an unsigned personal-use build. Windows SmartScreen may show a
-  warning for an app downloaded from the internet; only run it if you trust
-  the source and have verified the project.
-- The workflow builds on GitHub-hosted Windows machines. You need a GitHub
-  account and internet access for the build/download process.
-- The HTML generator's quota rules and data-entry behavior are included as-is.
-  Test sample trains and allocations before relying on operational output.
+APP DETAILS
+- Offline use: app HTML/CSS/JavaScript is bundled locally in the APK.
+- Minimum Android version: Android 6.0 (API 23).
+- Package: com.railway.quotagenerator
+- This is a debug APK for personal testing, not a Play Store release.
+- First cloud build needs internet access on GitHub's hosted runner.
